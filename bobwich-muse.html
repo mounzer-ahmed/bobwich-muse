@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>بوب ويتش — نسخة Muse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ea; --card:#ffffff; --ink:#1d1712; --mut:#6f6154; --line:#e6ddd0;
+  --acc:#d63c14; --acc-ink:#ffffff; --acc-soft:#fdeee7; --gold:#e99b1c;
+  --hero:#1d1712; --hero-ink:#fff6ea; --hero-mut:#cbb9a3;
+  --green:#1faa55; --shadow:0 10px 30px rgba(29,23,18,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#14100d;--card:#211a15;--ink:#f6ecdd;--mut:#b3a08a;--line:#372b21;
+    --acc:#ff6a3d;--acc-soft:#3a2117;--hero:#0d0a08;--shadow:0 10px 30px rgba(0,0,0,.45)}
+}
+body.dark{--bg:#14100d;--card:#211a15;--ink:#f6ecdd;--mut:#b3a08a;--line:#372b21;
+  --acc:#ff6a3d;--acc-soft:#3a2117;--hero:#0d0a08;--shadow:0 10px 30px rgba(0,0,0,.45)}
+body.light{--bg:#f4f1ea;--card:#ffffff;--ink:#1d1712;--mut:#6f6154;--line:#e6ddd0;
+  --acc:#d63c14;--acc-soft:#fdeee7;--hero:#1d1712;--shadow:0 10px 30px rgba(29,23,18,.10)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,Tahoma,sans-serif;font-size:16px;line-height:1.55}
+h1,h2,h3,.price,.btn{font-family:"Cairo","Tajawal",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--hero);color:var(--hero-ink);padding:26px 18px 22px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset-inline-end:-70px;top:-70px;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#f2a03d,#d63c14 70%);opacity:.9}
+.hero-in{max-width:1080px;margin:auto;position:relative;z-index:1}
+.hero .kicker{color:var(--gold);font-weight:800;font-size:14px;margin:0}
+.hero h1{margin:2px 0 4px;font-size:clamp(38px,9vw,64px);font-weight:900;line-height:1.1}
+.hero p.sub{margin:0;color:var(--hero-mut);font-size:16px;max-width:34em}
+.voice-cta{margin-top:18px;background:rgba(255,246,234,.07);border:1px solid rgba(255,246,234,.18);
+  border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#mic{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;background:var(--acc);color:#fff;border:0;
+  border-radius:999px;padding:18px 38px;font-weight:800;font-size:22px;box-shadow:0 8px 22px rgba(214,60,20,.45)}
+#mic svg{width:28px;height:28px;fill:#fff}
+#mic.listening{background:#b91c1c;animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(214,60,20,.55)}50%{box-shadow:0 0 0 14px rgba(214,60,20,0)}}
+@media (prefers-reduced-motion: reduce){#mic.listening{animation:none}html{scroll-behavior:auto}}
+.voice-hint{color:var(--hero-mut);font-size:14px;flex:1 1 220px}
+.voice-hint b{color:var(--hero-ink)}
+#heard{display:none;margin-top:12px;background:rgba(255,246,234,.1);border-radius:12px;padding:10px 14px;font-size:15px}
+#heard.show{display:block}
+.type-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.type-row input{flex:1 1 220px;min-height:48px;border-radius:12px;border:1px solid rgba(255,246,234,.25);
+  background:rgba(0,0,0,.25);color:var(--hero-ink);padding:10px 14px}
+.type-row input::placeholder{color:var(--hero-mut)}
+.type-row button{background:var(--gold);border:0;color:#241a08;font-weight:800;border-radius:12px;padding:10px 18px}
+.dictate-hint{color:var(--hero-mut);font-size:13.5px;margin:8px 2px 0}
+#heard button{margin-top:10px;background:var(--gold);border:0;color:#241a08;font-weight:800;
+  border-radius:12px;padding:10px 18px}
+
+/* ---------- toolbar ---------- */
+.toolbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:12px 18px 10px}
+.toolbar-in{max-width:1080px;margin:auto}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 200px;position:relative}
+.search svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:19px;height:19px;fill:var(--mut)}
+.search input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);
+  padding:10px 40px 10px 14px}
+select{min-height:48px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 10px}
+.tool-btn{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px 16px;font-weight:700;
+  display:inline-flex;align-items:center;gap:7px}
+.tool-btn svg{width:18px;height:18px;fill:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:700;min-height:40px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count-line{color:var(--mut);font-size:14px;margin:10px 2px 0}
+
+/* ---------- menu ---------- */
+main{max-width:1080px;margin:auto;padding:16px 18px 150px}
+.cat-title{font-size:24px;font-weight:900;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.cat-title::after{content:"";flex:1;height:2px;background:var(--line);border-radius:2px}
+.cat-title:first-child{margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card:hover{box-shadow:var(--shadow)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h3{margin:0;font-size:19px;font-weight:800;line-height:1.35}
+.fav{background:none;border:0;padding:6px;min-width:40px;min-height:40px}
+.fav svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.8}
+.fav.on svg{fill:var(--gold)}
+.desc{color:var(--mut);font-size:14.5px;flex:1;margin:0}
+.sizes{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.size-btn{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:5px 12px;min-height:40px;font-weight:700;font-size:14px}
+.size-btn.on{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.price{font-size:21px;font-weight:900;color:var(--acc)}
+.price small{font-size:13px;font-weight:700;color:var(--mut)}
+.add{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:9px 20px;font-weight:800}
+.in-cart{font-size:13px;font-weight:800;color:var(--green)}
+.empty{text-align:center;color:var(--mut);padding:50px 10px;font-size:17px}
+
+/* ---------- cart bar + sheet ---------- */
+#bar{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1.5px solid var(--line);
+  padding:12px 18px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bar-in{max-width:1080px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#barTotal{flex:1 1 150px;font-weight:800;font-size:17px}
+#barTotal small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+.btn{border-radius:14px;padding:11px 20px;font-weight:800;border:1.5px solid var(--line);background:var(--card)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.wa{background:var(--green);color:#fff;border-color:var(--green)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.scrim{position:fixed;inset:0;background:rgba(15,10,6,.55);z-index:40;display:none}
+.scrim.show{display:block}
+#sheet{position:fixed;inset-inline:0;bottom:0;z-index:41;background:var(--card);border-radius:24px 24px 0 0;
+  max-height:88vh;overflow:auto;padding:20px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateY(105%);transition:transform .28s ease}
+#sheet.show{transform:none}
+@media (prefers-reduced-motion: reduce){#sheet{transition:none}}
+.sheet-in{max-width:640px;margin:auto}
+.sheet-head{display:flex;justify-content:space-between;align-items:center}
+.sheet-head h2{margin:0;font-size:24px;font-weight:900}
+.icon-btn{background:var(--bg);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:18px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.line .nm{font-weight:700}
+.line .pr{color:var(--mut);font-size:14px}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;font-weight:800}
+.qty b{min-width:28px;text-align:center}
+.upsell{background:var(--acc-soft);border-radius:14px;padding:12px 14px;margin:14px 0;display:flex;gap:10px;
+  align-items:center;flex-wrap:wrap;font-size:15px}
+.upsell button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:800}
+.field{margin-top:14px}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+.field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);
+  padding:11px 14px;min-height:48px}
+.field textarea{min-height:64px;resize:vertical}
+.field .hint{color:var(--mut);font-size:13px;margin-top:4px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;font-weight:800}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grand{display:flex;justify-content:space-between;font-size:20px;font-weight:900;margin:18px 0 4px;
+  font-family:"Cairo",sans-serif}
+.sheet-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sheet-actions .btn{flex:1 1 150px}
+.clear-link{background:none;border:0;color:var(--acc);font-weight:700;padding:8px 4px;min-height:40px}
+#toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);z-index:60;
+  background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:700;max-width:92vw;
+  text-align:center;transition:transform .25s ease;box-shadow:var(--shadow)}
+#toast.show{transform:translateX(-50%)}
+@media (prefers-reduced-motion: reduce){#toast{transition:none}}
+footer{max-width:1080px;margin:auto;padding:0 18px 150px;color:var(--mut);font-size:14px;text-align:center}
+@media (max-width:560px){
+  .grid{grid-template-columns:1fr}
+  .toolbar{position:static}
+  #mic{width:100%;justify-content:center}
+  .tool-btn{flex:1 1 auto;justify-content:center}
+  select{flex:1 1 40%}
+  .bar-in{flex-wrap:nowrap;gap:8px}
+  #barTotal{flex:1 1 auto;font-size:15px}
+  #barTotal small{display:none}
+  #bar .btn{padding:11px 14px;font-size:15px;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1 id="restName">بوب ويتش</h1>
+    <p class="sub">اطلب بصوتك أو اختار من المنيو، وابعت طلبك واتساب على طول.</p>
+    <div class="voice-cta">
+      <button id="mic" type="button" aria-label="اطلب بصوتك">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-11.3 2.6l-1.5.9A7.5 7.5 0 0 0 11 17.9V21h2v-3.1a7.5 7.5 0 0 0 5.8-3.9l-1.5-.9A6 6 0 0 1 18 11.5z"/></svg>
+        <span id="micLabel">اطلب بصوتك</span>
+      </button>
+      <p class="voice-hint">جرّب تقول: <b>«اتنين سوبر كرانشي كبير وواحد كانز»</b></p>
+    </div>
+    <div id="heard" role="status"></div>
+    <form class="type-row" id="typeForm">
+      <input id="typeInput" type="text" autocomplete="off"
+        placeholder="أو اكتب طلبك هنا… مثال: واحد شاورما لحمة كبير وبطاطس">
+      <button type="submit">ضيف الطلب</button>
+    </form>
+    <p class="dictate-hint">المايك مقفول؟ دوس على الخانة واستخدم مايك الكيبورد واملِ طلبك بصوتك.</p>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-in">
+    <div class="tool-row">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8L20 21.5 21.5 20 15.5 14zm-5 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+        <input id="q" type="search" placeholder="دوّر في المنيو…" aria-label="بحث في المنيو">
+      </div>
+    </div>
+    <nav class="chips" id="chips" aria-label="أقسام المنيو"></nav>
+  </div>
+</div>
+
+<main id="menu"></main>
+<footer>الأسعار بالجنيه المصري ومن غير رسوم التوصيل. راجع طلبك في السلة قبل ما تبعته.</footer>
+
+<div id="bar">
+  <div class="bar-in">
+    <div id="barTotal">السلة فاضية<small>ضيف صنف من المنيو أو اطلب بصوتك</small></div>
+    <button class="btn primary" id="openCart" type="button">شوف السلة</button>
+    <button class="btn wa" id="sendWa" type="button">ابعت واتساب</button>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<section id="sheet" aria-label="سلة الطلب" aria-hidden="true">
+  <div class="sheet-in">
+    <div class="sheet-head">
+      <h2>طلبك</h2>
+      <button class="icon-btn" id="closeCart" type="button" aria-label="اقفل السلة">✕</button>
+    </div>
+    <div id="cartLines"></div>
+    <div class="field">
+      <label for="custName">الاسم</label>
+      <input id="custName" type="text" autocomplete="name" placeholder="الاسم اللي هيستلم">
+    </div>
+    <div class="field" id="addrField">
+      <label for="custAddr">العنوان (للتوصيل)</label>
+      <input id="custAddr" type="text" autocomplete="street-address" placeholder="الحي، الشارع، علامة مميزة">
+    </div>
+    <div class="field">
+      <label for="note">ملحوظة (اختياري)</label>
+      <textarea id="note" placeholder="مثال: من غير بصل، الصوص على جنب…"></textarea>
+    </div>
+    <div class="grand"><span>الإجمالي</span><span id="grandTotal">٠ ج</span></div>
+    <p class="hint" style="color:var(--mut);font-size:13px;margin:0">من غير رسوم التوصيل.</p>
+    <div class="sheet-actions">
+      <button class="btn wa" id="sendWa2" type="button">ابعت واتساب</button>
+      <button class="btn" id="copyOrder" type="button">انسخ الطلب</button>
+    </div>
+    <button class="clear-link" id="clearCart" type="button">فضّي السلة</button>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ===== إعدادات الإدارة — عدّل هنا بس =====
+   اسم المطعم ورقم واتساب الطلبات (بكود الدولة، أرقام بس، مثال: 2010xxxxxxxx).
+   لو الرقم فاضي، زرار واتساب هيفتح اختيار جهة الاتصال على طول. */
+var CONFIG = {
+  restaurantName: "بوب ويتش",
+  whatsapp: ""
+};
+var DATA = {"cats": [{"id": "chicken", "name": "سندوتشات الدجاج"}, {"id": "beef", "name": "سندوتشات اللحوم"}, {"id": "burger", "name": "سندوتشات البرجر"}, {"id": "farm", "name": "سندوتشات الفارم"}, {"id": "mixes", "name": "ميكسات الفارم"}, {"id": "snacks", "name": "سناكس"}, {"id": "adds", "name": "إضافات ومشروبات"}], "items": [{"id": "ch-friday", "name": "تشيكن فرايداي", "cat": "chicken", "price": 80, "desc": "فيليه دجاج فريش، صوص ثاوزند، خضار طازجة", "sizes": [], "aliases": ["فرايداي", "تشيكن فرايدي", "chicken friday", "فرایدي", "فرايدى", "فريداي"]}, {"id": "ch-beef", "name": "تشيكن أند بيف", "cat": "chicken", "price": 100, "desc": "فيليه دجاج، روزبيف مدخن، خس، تكساس مدخن، صوص شيدر", "sizes": [], "aliases": ["تشيكن اند بيف", "فراخ بيف"]}, {"id": "ch-smoked", "name": "سموكد تشيكن", "cat": "chicken", "price": null, "desc": "استريس، روست رومي مدخن، موتزاريللا، خس، تكساس مدخن", "sizes": [{"label": "L", "price": 95}, {"label": "M", "price": 75}], "aliases": ["سموكد", "smoked"]}, {"id": "ch-roll", "name": "جراند رول", "cat": "chicken", "price": 80, "desc": "دجاج ملفوف محشو جبن، فلفل، صوص شيدر", "sizes": [], "aliases": ["جراند", "رول"]}, {"id": "ch-shish", "name": "شيش طاووق", "cat": "chicken", "price": null, "desc": "مكعبات صدر دجاج، خضار مشوي، ثومية", "sizes": [{"label": "L", "price": 95}, {"label": "M", "price": 75}], "aliases": ["شيش", "طاووق", "دجاج مشوي", "فراخ مشوية"]}, {"id": "ch-pizza", "name": "تشيكن بيتزا", "cat": "chicken", "price": 100, "desc": "دجاج مع هوت دوج مشوي، خضار مشوي، مشكل جبن", "sizes": [], "aliases": ["بيتزا"]}, {"id": "ch-crunchy", "name": "سوبر كرانشي", "cat": "chicken", "price": null, "desc": "دجاج استريس مقرمش، خس، زيتون، مايونيز، موتزاريللا", "sizes": [{"label": "L", "price": 90}, {"label": "M", "price": 75}], "aliases": ["كرانشي", "crunchy"]}, {"id": "ch-italiano", "name": "إيطاليانو تشيكن", "cat": "chicken", "price": 100, "desc": "دجاج استريس، هوت دوج مشوي، باربيكيو، زيتون، مشكل جبن", "sizes": [], "aliases": ["ايطاليانو", "ايطالي"]}, {"id": "ch-zinger", "name": "تشيكن ناجتس / زنجر حار", "cat": "chicken", "price": null, "desc": "قطع دجاج مقرمشة، خس، ثاوزند صوص، جبن شيدر", "sizes": [{"label": "L", "price": 85}, {"label": "M", "price": 70}], "aliases": ["زنجر", "ناجتس", "حار", "zinger"]}, {"id": "ch-alabama", "name": "ألاباما سويت تشيكن", "cat": "chicken", "price": 95, "desc": "قطع دجاج كرسبي، أناناس، فلفل ألوان، ميكسيكان صوص", "sizes": [], "aliases": ["الاباما", "alabama"]}, {"id": "ch-shawarma", "name": "شاورما فراخ", "cat": "chicken", "price": null, "desc": "شرائح دجاج متبلة، خضار مشوي، صوص كوكتيل", "sizes": [{"label": "L", "price": 90}, {"label": "M", "price": 75}], "aliases": ["شاورما فراخ", "شاورما دجاج", "شاورمة فراخ", "شورمة فراخ", "شاورمه فراخ"]}, {"id": "ch-fahita", "name": "فاهيتا فراخ", "cat": "chicken", "price": 100, "desc": "قطع دجاج مشوية، مشروم، خضار مشوي، كوكتيل، مشكل جبن", "sizes": [], "aliases": ["فاهيتا فراخ", "فاهيتا دجاج"]}, {"id": "ch-romsterma", "name": "تشيكن رومسترما", "cat": "chicken", "price": 105, "desc": "دجاج متبل، بسطرمة، فلفل أخضر، زيتون، مشكل جبن", "sizes": [], "aliases": ["رومسترما"]}, {"id": "ch-alagreek", "name": "تشيكن ألاجريك", "cat": "chicken", "price": 90, "desc": "دجاج مع هوت دوج مشوي، خضار مشوي، تركي مدخن، مشكل جبن", "sizes": [], "aliases": ["الاجريك", "تشكن الجريك", "تشيكن الجريك"]}, {"id": "ch-kiev", "name": "تشيكن كييف", "cat": "chicken", "price": 95, "desc": "رول دجاج محشو تركي مدخن وشيدر، فلفل ألوان، تكساس مدخن", "sizes": [], "aliases": ["كييف", "kieve"]}, {"id": "ch-polo", "name": "تشيكن بولو", "cat": "chicken", "price": 100, "desc": "رول دجاج محشو بسطرمة وشيدر، فلفل ألوان، كوكتيل", "sizes": [], "aliases": ["بولو", "polo"]}, {"id": "bf-shawarma", "name": "شاورما لحمة", "cat": "beef", "price": null, "desc": "شرائح لحم متبلة مشوية، طحينة، خضار", "sizes": [{"label": "L", "price": 105}, {"label": "M", "price": 80}], "aliases": ["شاورما لحمة", "شاورما لحم", "شاورمة لحمة", "شورمة لحمة", "شاورمه لحمة", "شاورمة لحمه"]}, {"id": "bf-kofta", "name": "كفتة مشوية", "cat": "beef", "price": null, "desc": "كفتة سيخ مشوية، خضار، طحينة", "sizes": [{"label": "L", "price": 75}, {"label": "M", "price": 60}], "aliases": ["كفته", "kofta"]}, {"id": "bf-hotdog-mex", "name": "هوت دوج مكسيكانو", "cat": "beef", "price": 85, "desc": "هوت دوج، ماشروم، بصل، صوص لومية، كوكتيل", "sizes": [], "aliases": ["مكسيكانو", "هوت دوج مكسيكي"]}, {"id": "bf-hotdog-cheddar", "name": "هوت دوج شيدر / موتزاريلا", "cat": "beef", "price": null, "desc": "هوت دوج، فلفل شرائح، شيدر أو موتزاريللا، كوكتيل", "sizes": [{"label": "L", "price": 85}, {"label": "M", "price": 65}], "aliases": ["هوت دوج شيدر", "هوت دوج جبن"]}, {"id": "bf-sausage", "name": "سوسيس اسكندراني", "cat": "beef", "price": null, "desc": "سوسيس مشوي، خضار مشوي، زيتون، باربيكيو", "sizes": [{"label": "L", "price": 75}, {"label": "M", "price": 60}], "aliases": ["سوسيس", "اسكندراني"]}, {"id": "bf-hotdog", "name": "هوت دوج", "cat": "beef", "price": null, "desc": "هوت دوج، كاتشب، مستردة، خيار مخلل", "sizes": [{"label": "L", "price": 75}, {"label": "M", "price": 60}], "aliases": ["هوت دوج", "هوت دوج عادي"]}, {"id": "bf-texas", "name": "تكساس هوت دوج", "cat": "beef", "price": 85, "desc": "هوت دوج، فلفل، رومي مدخن، صوص مكسيكي، شيدر، موتزاريللا", "sizes": [], "aliases": ["تكساس"]}, {"id": "bf-fahita", "name": "فاهيتا لحمة", "cat": "beef", "price": 120, "desc": "شرائح لحم، فلفل ألوان، ماشروم، باربيكيو، صوص شيدر", "sizes": [], "aliases": ["فاهيتا لحمة", "فاهيتا لحم"]}, {"id": "bg-cheese", "name": "تشيز برجر", "cat": "burger", "price": null, "desc": "لحمة أو دجاج، خس، مايونيز، جبنة", "sizes": [{"label": "M", "price": 50}, {"label": "L", "price": 85}, {"label": "Special", "price": 105}], "aliases": ["تشيز برجر", "cheese burger", "شيزبرجر", "تشيزبرجر"]}, {"id": "bg-classic", "name": "كلاسيك برجر", "cat": "burger", "price": null, "desc": "لحمة أو دجاج، خس، مايونيز، كاتشب", "sizes": [{"label": "L", "price": 75}, {"label": "M", "price": 40}], "aliases": ["كلاسيك", "برجر عادي", "classic"]}, {"id": "ad-extra-cheese", "name": "جبنة إكسترا", "cat": "adds", "price": 10, "desc": "إضافة", "sizes": [], "aliases": ["جبنه زياده", "جبنة زيادة", "اكسترا جبنة", "اكسترا جبنه", "جبنة اكسترا", "جبنه اكسترا"]}, {"id": "ad-cheddar-sauce", "name": "صوص شيدر", "cat": "adds", "price": 10, "desc": "إضافة", "sizes": [], "aliases": ["صوص شيدر زيادة"]}, {"id": "ad-can", "name": "كانز", "cat": "adds", "price": 20, "desc": "مشروب غازي", "sizes": [], "aliases": ["بيبسي", "كولا", "مشروب", "كانزه", "pepsi", "كوكاكولا", "كوكا كولا", "كوكا", "سفن", "سفن اب", "سفن أب", "مشروب غازي"]}, {"id": "ad-water", "name": "مياة معدنية", "cat": "adds", "price": 7, "desc": "مياه", "sizes": [], "aliases": ["مياه", "ميه", "مياة"]}, {"id": "ad-combo", "name": "كومبو (بطاطس + كانز)", "cat": "adds", "price": 40, "desc": "بطاطس وكانز مع بعض", "sizes": [], "aliases": ["كومبو", "combo"]}, {"id": "sn-farm", "name": "فارم", "cat": "snacks", "price": null, "desc": "بطاطس فارم", "sizes": [{"label": "M", "price": 25}, {"label": "L", "price": 40}, {"label": "XL", "price": 55}], "aliases": ["بطاطس", "فرايز", "فارم بطاطس", "شيبسي", "تشيبسي", "بطاطس محمرة", "بطاطس محمره", "فرايز بطاطس"]}, {"id": "sn-farm-crunchy", "name": "فارم كرانشي", "cat": "snacks", "price": null, "desc": "بطاطس فارم مقرمشة", "sizes": [{"label": "M", "price": 30}, {"label": "L", "price": 45}, {"label": "XL", "price": 65}], "aliases": ["فارم كرانشي"]}, {"id": "sn-wedges", "name": "ويدجز فرايز", "cat": "snacks", "price": null, "desc": "بطاطس ويدجز", "sizes": [{"label": "M", "price": 40}, {"label": "L", "price": 60}, {"label": "XL", "price": 75}], "aliases": ["ويدجز", "wedges", "بطاطس ويدجز"]}, {"id": "sn-fresks", "name": "فرسكس فرايز", "cat": "snacks", "price": null, "desc": "فرايز فرسكس", "sizes": [{"label": "M", "price": 35}, {"label": "L", "price": 55}, {"label": "XL", "price": 70}], "aliases": ["فرسكس"]}, {"id": "sn-mozza", "name": "موتزاريلا ستيكس", "cat": "snacks", "price": null, "desc": "أصابع موتزاريللا", "sizes": [{"label": "4 قطع", "price": 60}, {"label": "5 قطع", "price": 75}], "aliases": ["موتزاريلا ستيكس", "اصابع موتزاريلا", "موزريلا", "متزاريلا", "موزاريلا", "موتزريلا"]}, {"id": "sn-jalapeno", "name": "شيدر هالبينو ستيكس", "cat": "snacks", "price": null, "desc": "أصابع شيدر وهالبينو", "sizes": [{"label": "4 قطع", "price": 60}, {"label": "5 قطع", "price": 75}], "aliases": ["هالبينو", "شيدر هالبينو"]}, {"id": "sn-hotshots", "name": "تشيكن هوت شوتس", "cat": "snacks", "price": null, "desc": "قطع دجاج حارة", "sizes": [{"label": "9 قطع", "price": 65}, {"label": "12 قطعة", "price": 85}], "aliases": ["هوت شوتس", "hot shots"]}, {"id": "fm-farm", "name": "فارم", "cat": "farm", "price": null, "desc": "ساندوتش فارم", "sizes": [{"label": "M", "price": 30}, {"label": "L", "price": 40}], "aliases": ["فارم ساندوتش"]}, {"id": "fm-mozza", "name": "فارم موتزاريلا", "cat": "farm", "price": null, "desc": "فارم بموتزاريللا", "sizes": [{"label": "M", "price": 35}, {"label": "L", "price": 50}], "aliases": ["فارم موتزاريلا", "فارم موزريلا"]}, {"id": "fm-cheese", "name": "فارم مشكل جبن", "cat": "farm", "price": null, "desc": "فارم بمشكل جبن", "sizes": [{"label": "M", "price": 40}, {"label": "L", "price": 55}], "aliases": ["فارم مشكل جبن"]}, {"id": "fm-romy", "name": "فارم رومي سخن", "cat": "farm", "price": null, "desc": "فارم رومي سخن", "sizes": [{"label": "M", "price": 40}, {"label": "L", "price": 55}], "aliases": ["فارم رومي"]}, {"id": "fm-cheddar", "name": "فارم صوص شيدر", "cat": "farm", "price": null, "desc": "فارم بصوص الشيدر", "sizes": [{"label": "M", "price": 40}, {"label": "L", "price": 55}], "aliases": ["فارم شيدر"]}, {"id": "fm-sausage", "name": "فارم سوسيس وجبنة", "cat": "farm", "price": null, "desc": "فارم سوسيس وجبنة", "sizes": [{"label": "M", "price": 50}, {"label": "L", "price": 65}], "aliases": ["فارم سوسيس"]}, {"id": "fm-romy-smoked", "name": "فارم جبنة ورومي مدخن", "cat": "farm", "price": null, "desc": "فارم جبنة ورومي مدخن", "sizes": [{"label": "M", "price": 50}, {"label": "L", "price": 65}], "aliases": ["فارم رومي مدخن"]}, {"id": "mx-cheese", "name": "فارم ميكس جبن", "cat": "mixes", "price": null, "desc": "فرايز بميكس جبن", "sizes": [{"label": "M", "price": 40}, {"label": "L", "price": 55}, {"label": "XL", "price": 80}], "aliases": ["ميكس جبن"]}, {"id": "mx-hot-chicken", "name": "هوت ميكس تشيكن", "cat": "mixes", "price": null, "desc": "شيدر أو موتزاريلا", "sizes": [{"label": "L", "price": 75}, {"label": "XL", "price": 100}], "aliases": ["هوت ميكس"]}, {"id": "mx-sausage", "name": "فارم سوسيس وجبنة", "cat": "mixes", "price": null, "desc": "شيدر أو موتزاريلا", "sizes": [{"label": "M", "price": 45}, {"label": "L", "price": 60}, {"label": "XL", "price": 85}], "aliases": ["ميكس سوسيس"]}, {"id": "mx-strips", "name": "فارم كرسبي ستربس موتزاريلا", "cat": "mixes", "price": null, "desc": "فرايز مع ستربس وموتزاريللا", "sizes": [{"label": "L", "price": 70}, {"label": "XL", "price": 95}], "aliases": ["كرسبي ستربس"]}, {"id": "mx-mozza", "name": "فارم موتزاريلا", "cat": "mixes", "price": null, "desc": "فرايز بموتزاريللا", "sizes": [{"label": "M", "price": 35}, {"label": "L", "price": 50}, {"label": "XL", "price": 75}], "aliases": ["فارم موتزاريلا ميكس"]}, {"id": "mx-cheesy", "name": "تشيزي فرايز بصوص الشيدر", "cat": "mixes", "price": null, "desc": "فرايز بصوص الشيدر", "sizes": [{"label": "M", "price": 35}, {"label": "L", "price": 50}, {"label": "XL", "price": 75}], "aliases": ["تشيزي فرايز"]}, {"id": "mx-cheddar-mozza", "name": "فارم شيدر وموتزاريلا", "cat": "mixes", "price": null, "desc": "فرايز بشيدر وموتزاريللا", "sizes": [{"label": "M", "price": 40}, {"label": "L", "price": 55}, {"label": "XL", "price": 80}], "aliases": ["شيدر وموتزاريلا"]}, {"id": "mx-smoky", "name": "فارم سموكي فرايز", "cat": "mixes", "price": null, "desc": "فرايز سموكي", "sizes": [{"label": "M", "price": 45}, {"label": "L", "price": 60}, {"label": "XL", "price": 85}], "aliases": ["سموكي"]}, {"id": "mx-hotshots", "name": "فرايز تشيكن هوت شوتس", "cat": "mixes", "price": null, "desc": "فرايز مع هوت شوتس", "sizes": [{"label": "L", "price": 65}, {"label": "XL", "price": 85}], "aliases": ["فرايز هوت شوتس"]}, {"id": "mx-texas", "name": "تكساس فرايز", "cat": "mixes", "price": null, "desc": "فرايز تكساس", "sizes": [{"label": "M", "price": 35}, {"label": "L", "price": 50}, {"label": "XL", "price": 75}], "aliases": ["تكساس فرايز"]}]};
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- helpers ---------- */
+function norm(s){
+  return String(s||"").toLowerCase()
+    .replace(/[ً-ٰٟ]/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ـ/g,"")
+    .replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})
+    .replace(/[^\w؀-ۿ\s]/g," ")
+    .replace(/\s+/g," ").trim();
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+var arNum = function(n){ return Number(n).toLocaleString("ar-EG"); };
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+var byId = {};
+DATA.items.forEach(function(i){ byId[i.id] = i; });
+var catName = {};
+DATA.cats.forEach(function(c){ catName[c.id] = c.name; });
+function minPrice(i){ return i.price != null ? i.price : Math.min.apply(null, i.sizes.map(function(s){return s.price;})); }
+
+/* ---------- state (in-session only) ---------- */
+var state = { cat: "all", cart: {}, chosenSize: {} };
+DATA.items.forEach(function(i){
+  if (i.sizes.length) state.chosenSize[i.id] = i.sizes[0].label;
+});
+
+/* ---------- menu render ---------- */
+function renderChips(){
+  var cats = [{id:"all",name:"الكل"}].concat(DATA.cats);
+  $("chips").innerHTML = cats.map(function(c){
+    return '<button type="button" class="chip' + (state.cat===c.id?" on":"") + '" data-cat="' + c.id + '">' + c.name + "</button>";
+  }).join("");
+  Array.prototype.forEach.call($("chips").querySelectorAll(".chip"), function(b){
+    b.onclick = function(){ state.cat = b.getAttribute("data-cat"); render(); };
+  });
+}
+function visibleItems(){
+  var q = norm($("q").value);
+  return DATA.items.filter(function(i){
+    if (state.cat !== "all" && i.cat !== state.cat) return false;
+    if (q){
+      var hay = norm(i.name + " " + i.desc + " " + i.aliases.join(" "));
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+function cartQtyFor(id){
+  var n = 0;
+  Object.keys(state.cart).forEach(function(k){ if (k.split("|")[0] === id) n += state.cart[k].qty; });
+  return n;
+}
+function cardHtml(i){
+  var sizes = "";
+  if (i.sizes.length){
+    sizes = '<div class="sizes">' + i.sizes.map(function(s){
+      return '<button type="button" class="size-btn' + (state.chosenSize[i.id]===s.label?" on":"") +
+        '" data-size="' + i.id + "|" + s.label + '">' + s.label + " · " + arNum(s.price) + " ج</button>";
+    }).join("") + "</div>";
+  }
+  var price = i.price != null ? arNum(i.price) + " <small>ج</small>"
+    : "<small>من</small> " + arNum(minPrice(i)) + " <small>ج</small>";
+  var inCart = cartQtyFor(i.id);
+  return '<article class="card">' +
+    '<h3>' + i.name + "</h3>" +
+    '<p class="desc">' + i.desc + "</p>" + sizes +
+    '<div class="card-foot"><span class="price">' + price + "</span>" +
+    (inCart ? '<span class="in-cart">في السلة × ' + arNum(inCart) + "</span>" : "") +
+    '<button type="button" class="add" data-add="' + i.id + '">ضيف +</button></div></article>';
+}
+function render(){
+  renderChips();
+  var list = visibleItems();
+  if (!list.length){
+    $("menu").innerHTML = '<p class="empty">مفيش صنف بالاسم ده. جرّب كلمة تانية.</p>';
+    return;
+  }
+  var grouped = state.cat === "all" && !$("q").value;
+  if (!grouped){
+    $("menu").innerHTML = '<div class="grid">' + list.map(cardHtml).join("") + "</div>";
+  } else {
+    $("menu").innerHTML = DATA.cats.map(function(c){
+      var items = list.filter(function(i){ return i.cat === c.id; });
+      if (!items.length) return "";
+      return '<h2 class="cat-title">' + c.name + '</h2><div class="grid">' + items.map(cardHtml).join("") + "</div>";
+    }).join("");
+  }
+  Array.prototype.forEach.call($("menu").querySelectorAll("[data-add]"), function(b){
+    b.onclick = function(){ addItem(b.getAttribute("data-add")); };
+  });
+  Array.prototype.forEach.call($("menu").querySelectorAll("[data-size]"), function(b){
+    b.onclick = function(){
+      var p = b.getAttribute("data-size").split("|");
+      state.chosenSize[p[0]] = p[1]; render();
+    };
+  });
+}
+
+/* ---------- cart ---------- */
+function addItem(id, qty, sizeLabel){
+  var i = byId[id]; if (!i) return null;
+  qty = qty || 1;
+  var label = "", price = i.price;
+  if (i.sizes.length){
+    var s = null;
+    i.sizes.forEach(function(x){ if (x.label === (sizeLabel || state.chosenSize[id])) s = x; });
+    if (!s) s = i.sizes[0];
+    label = s.label; price = s.price;
+  }
+  var key = id + "|" + label;
+  if (!state.cart[key]) state.cart[key] = {id:id, name:i.name, label:label, price:price, qty:0};
+  state.cart[key].qty += qty;
+  updateBar(); render();
+  return state.cart[key];
+}
+function entries(){
+  return Object.keys(state.cart).map(function(k){ return [k, state.cart[k]]; })
+    .filter(function(e){ return e[1].qty > 0; });
+}
+function total(){ return entries().reduce(function(s,e){ return s + e[1].price * e[1].qty; }, 0); }
+function updateBar(){
+  var n = entries().reduce(function(s,e){ return s + e[1].qty; }, 0);
+  $("barTotal").innerHTML = n
+    ? arNum(n) + " صنف · " + arNum(total()) + " ج<small>راجع السلة وابعت الطلب واتساب</small>"
+    : "السلة فاضية<small>ضيف صنف من المنيو أو اطلب بصوتك</small>";
+  $("grandTotal").textContent = arNum(total()) + " ج";
+}
+function renderCart(){
+  var es = entries();
+  $("cartLines").innerHTML = es.length ? es.map(function(e){
+    var k = e[0], v = e[1];
+    return '<div class="line"><div><div class="nm">' + v.name + (v.label ? " (" + v.label + ")" : "") +
+      '</div><div class="pr">' + arNum(v.price) + " ج × " + arNum(v.qty) + " = " + arNum(v.price*v.qty) + ' ج</div></div>' +
+      '<span class="qty"><button type="button" data-dec="' + k + '" aria-label="قلل">−</button><b>' + arNum(v.qty) +
+      '</b><button type="button" data-inc="' + k + '" aria-label="زود">+</button></span></div>';
+  }).join("") : '<p class="empty">السلة فاضية لسه. ضيف حاجة من المنيو الأول.</p>';
+
+
+  Array.prototype.forEach.call($("cartLines").querySelectorAll("[data-inc]"), function(b){
+    b.onclick = function(){ state.cart[b.getAttribute("data-inc")].qty++; updateBar(); renderCart(); render(); };
+  });
+  Array.prototype.forEach.call($("cartLines").querySelectorAll("[data-dec]"), function(b){
+    b.onclick = function(){
+      var k = b.getAttribute("data-dec");
+      state.cart[k].qty--;
+      if (state.cart[k].qty <= 0) delete state.cart[k];
+      updateBar(); renderCart(); render();
+    };
+  });
+  updateBar();
+}
+function openCart(){
+  renderCart();
+  $("sheet").classList.add("show"); $("scrim").classList.add("show");
+  $("sheet").setAttribute("aria-hidden","false");
+}
+function closeCart(){
+  $("sheet").classList.remove("show"); $("scrim").classList.remove("show");
+  $("sheet").setAttribute("aria-hidden","true");
+}
+
+/* ---------- order text / whatsapp ---------- */
+function orderText(){
+  var lines = ["طلب جديد — " + CONFIG.restaurantName];
+  var name = $("custName").value.trim(), addr = $("custAddr").value.trim(), note = $("note").value.trim();
+  if (name) lines.push("الاسم: " + name);
+  if (addr) lines.push("العنوان: " + addr);
+  lines.push("——————");
+  entries().forEach(function(e){
+    var v = e[1];
+    lines.push("• " + v.qty + "× " + v.name + (v.label ? " (" + v.label + ")" : "") + " — " + (v.price*v.qty) + " ج");
+  });
+  lines.push("——————");
+  lines.push("الإجمالي: " + total() + " ج (من غير التوصيل)");
+  if (note) lines.push("ملحوظة: " + note);
+  return lines.join("\n");
+}
+function sendWhatsApp(){
+  if (!entries().length){ toast("ضيف حاجة في السلة الأول"); return; }
+  var phone = String(CONFIG.whatsapp || "").replace(/\D/g,"");
+  var text = encodeURIComponent(orderText());
+  window.open(phone ? "https://wa.me/" + phone + "?text=" + text
+                    : "https://api.whatsapp.com/send?text=" + text, "_blank");
+}
+
+/* ---------- spoken / typed order parser ---------- */
+var QTY = {"واحد":1,"واحده":1,"وحده":1,"اتنين":2,"اثنين":2,"تلاته":3,"ثلاثه":3,"تلات":3,
+  "اربعه":4,"اربع":4,"خمسه":5,"خمس":5,"سته":6,"ست":6,"سبعه":7,"سبع":7,"تمانيه":8,"تمان":8,
+  "تسعه":9,"تسع":9,"عشره":10,"عشر":10};
+var BIG = ["كبير","كبيره","لارج","اكس لارج","xl","large"];
+var SMALL = ["صغير","صغيره","ميديم","وسط","medium","small"];
+
+function parseOrder(text){
+  var t = " " + norm(text) + " ";
+  if (/(فضي|امسح|الغي).*(سله|طلب)/.test(t) || t.indexOf(" فضي السله ") > -1){
+    state.cart = {}; updateBar(); render(); renderCart();
+    return {added:[], cleared:true};
+  }
+  /* candidate matches, longest alias first so specific names win */
+  var cands = [];
+  DATA.items.forEach(function(i){
+    [i.name].concat(i.aliases).forEach(function(a){
+      var na = norm(a);
+      if (na.length < 3) return;
+      var idx = t.indexOf(" " + na + " ");
+      if (idx === -1) idx = t.indexOf(na);
+      if (idx > -1) cands.push({item:i, alias:na, start:idx, end:idx + na.length});
+    });
+  });
+  cands.sort(function(a,b){ return (b.end-b.start) - (a.end-a.start) || a.start - b.start; });
+  var claimed = [], picked = [];
+  cands.forEach(function(c){
+    var overlap = claimed.some(function(s){ return c.start < s[1] && c.end > s[0]; });
+    if (overlap) return;
+    if (picked.some(function(p){ return p.item.id === c.item.id; })) return;
+    claimed.push([c.start, c.end]); picked.push(c);
+  });
+  picked.sort(function(a,b){ return a.start - b.start; });
+
+  var added = [], consumedUntil = 0;
+  picked.forEach(function(c, idx){
+    /* only look between neighbouring items, so one item's qty/size
+       never bleeds into the next ("اتنين كرانشي وكانز" = 2 + 1) */
+    var prevEnd = idx > 0 ? picked[idx-1].end : 0;
+    var nextStart = idx < picked.length - 1 ? picked[idx+1].start : t.length;
+    var beforeTokens = t.slice(Math.max(prevEnd, consumedUntil), c.start).trim().split(" ").filter(Boolean)
+      .map(function(w){ return w.replace(/^و/, ""); });
+    var rawAfter = t.slice(c.end, Math.min(nextStart, c.end + 32)).trim().split(" ").filter(Boolean);
+    var afterTokens = rawAfter.map(function(w){ return w.replace(/^و/, ""); });
+    var qty = 1, qtyFound = false;
+    beforeTokens.slice(-3).forEach(function(w){
+      if (/^\d+$/.test(w)){ qty = Math.min(20, Math.max(1, parseInt(w,10))); qtyFound = true; }
+      else if (QTY[w]){ qty = QTY[w]; qtyFound = true; }
+    });
+    if (!qtyFound){
+      /* "كرانشي اتنين" — qty after the item. A qty glued to و
+         ("كرانشي واتنين كانز") belongs to the next item, so stop there. */
+      for (var qi = 0; qi < Math.min(3, rawAfter.length); qi++){
+        var raw = rawAfter[qi], bare = raw.replace(/^و/, "");
+        if (raw !== bare && (QTY[bare] || /^\d+$/.test(bare))) break;
+        if (/^\d+$/.test(bare) || QTY[bare]){
+          qty = /^\d+$/.test(bare) ? Math.min(20, Math.max(1, parseInt(bare,10))) : QTY[bare];
+          var qAt = t.indexOf(raw, c.end);
+          if (qAt > -1) consumedUntil = qAt + raw.length;
+          break;
+        }
+      }
+    }
+    var sizeLabel = null;
+    if (c.item.sizes.length){
+      var seg = " " + t.slice(prevEnd, nextStart).trim() + " ";
+      var sorted = c.item.sizes.slice().sort(function(a,b){ return a.price - b.price; });
+      var has = function(label){
+        return c.item.sizes.some(function(s){ return s.label === label; }) ? label : null;
+      };
+      /* explicit size words win over big/small: "لارج" is L even when
+         XL exists, and "كبير" must not jump to Special */
+      if (/ (سبيشيال|special) /.test(seg)) sizeLabel = has("Special") || sorted[sorted.length-1].label;
+      else if (/ (اكس لارج|اكس ال|xl) /.test(seg)) sizeLabel = has("XL") || sorted[sorted.length-1].label;
+      else if (/ (اكبر) /.test(seg)) sizeLabel = sorted[sorted.length-1].label;
+      else if (BIG.some(function(w){ return seg.indexOf(" " + norm(w) + " ") > -1; }))
+        sizeLabel = has("L") || sorted[sorted.length-1].label;
+      else if (/ (ميديم|وسط|medium) /.test(seg)) sizeLabel = has("M") || sorted[0].label;
+      else if (SMALL.some(function(w){ return seg.indexOf(" " + norm(w) + " ") > -1; }))
+        sizeLabel = sorted[0].label;
+    }
+    var line = addItem(c.item.id, qty, sizeLabel);
+    if (line) added.push(qty + "× " + line.name + (line.label ? " (" + line.label + ")" : ""));
+  });
+  return {added:added, cleared:false};
+}
+function handleSpoken(text){
+  var heard = $("heard");
+  heard.classList.add("show");
+  var res = parseOrder(text);
+  if (res.cleared){
+    heard.innerHTML = "سمعتك: «" + esc(text) + "» — فضّيت السلة.";
+    toast("اتفضّت السلة");
+  } else if (res.added.length){
+    heard.innerHTML = "سمعتك: «" + esc(text) + "»<br><b>اتضاف للسلة:</b> " + res.added.join("، ") +
+      " — الإجمالي دلوقتي " + arNum(total()) + " ج.";
+    toast("اتضاف " + res.added.length + " صنف للسلة");
+  } else {
+    heard.innerHTML = "سمعتك: «" + esc(text) + "» بس معرفتش أطابقها مع صنف في المنيو. جرّب تقول اسم الصنف زي ما هو مكتوب.";
+    $("q").value = text; render();
+  }
+}
+
+/* ---------- voice ---------- */
+var recog = null, listening = false;
+/* The page can be embedded in a frame that blocks the site's own
+   microphone without ever showing a permission prompt, so browser
+   settings alone cannot fix it. The keyboard's dictation mic is not
+   gated by the site, so point people at it as the working path. */
+function showMicBlocked(title){
+  var h = $("heard"); h.classList.add("show");
+  h.innerHTML = "<b>" + title + "</b><br>" +
+    "لسه تقدر تطلب بصوتك: دوس على خانة «اكتب طلبك» اللي تحت، وبعدين دوس علامة المايك اللي في الكيبورد، " +
+    "وقول طلبك، ودوس «ضيف الطلب». إملاء الكيبورد بيشتغل حتى لو مايك الموقع مقفول." +
+    '<br><button type="button" id="dictateBtn">افتح خانة الطلب</button>';
+  $("dictateBtn").onclick = function(){
+    $("typeInput").focus();
+    $("typeInput").scrollIntoView({block:"center", behavior:"smooth"});
+  };
+}
+function startRecognition(retried){
+  var R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R){
+    showMicBlocked("المتصفح ده مش بيدعم الطلب الصوتي المباشر.");
+    return;
+  }
+  recog = new R();
+  recog.continuous = false;
+  recog.lang = "ar-EG";
+  recog.interimResults = true;
+  recog.maxAlternatives = 1;
+  var finalText = "";
+  recog.onstart = function(){
+    listening = true;
+    $("mic").classList.add("listening");
+    $("micLabel").textContent = "بسمعك… دوس للإيقاف";
+    var h = $("heard"); h.classList.add("show"); h.textContent = "اتكلم دلوقتي… قول اسم الصنف والكمية.";
+  };
+  recog.onresult = function(e){
+    var interim = "";
+    for (var i = e.resultIndex; i < e.results.length; i++){
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    var h = $("heard"); h.classList.add("show");
+    h.textContent = "«" + (finalText + interim) + "»";
+  };
+  recog.onerror = function(e){
+    if (e.error === "not-allowed" || e.error === "service-not-allowed"){
+      /* SpeechRecognition sometimes fails without ever prompting.
+         Ask for the mic explicitly once: if the browser grants it,
+         retry recognition; if it refuses, fall back to dictation. */
+      if (!retried && navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+        var h = $("heard"); h.classList.add("show");
+        h.textContent = "بنطلب إذن المايك… لو ظهرت رسالة دوس «سماح».";
+        navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+          stream.getTracks().forEach(function(tr){ tr.stop(); });
+          startRecognition(true);
+        }, function(){
+          showMicBlocked("المايك مقفول على الموقع ده ومش قادرين نفتحه من هنا.");
+        });
+      } else {
+        showMicBlocked("المايك مقفول على الموقع ده ومش قادرين نفتحه من هنا.");
+      }
+      return;
+    }
+    var msgs = {
+      "no-speech": "مسمعتش حاجة. قرّب من المايك وجرّب تاني.",
+      "audio-capture": "مش لاقي مايك على الجهاز ده. اكتب طلبك تحت وهنضيفه برضه.",
+      "network": "خدمة التعرف على الصوت محتاجة نت. اتأكد من الاتصال وجرّب تاني."
+    };
+    var h2 = $("heard"); h2.classList.add("show");
+    h2.textContent = msgs[e.error] || "حصلت مشكلة في الصوت. جرّب تاني أو اكتب طلبك تحت.";
+  };
+  recog.onend = function(){
+    listening = false;
+    $("mic").classList.remove("listening");
+    $("micLabel").textContent = "اطلب بصوتك";
+    if (finalText.trim()) handleSpoken(finalText.trim());
+  };
+  try { recog.start(); } catch(err){ showMicBlocked("معرفتش أشغّل المايك."); }
+}
+$("mic").onclick = function(){
+  if (listening && recog){ recog.stop(); return; }
+  startRecognition(false);
+};
+$("typeForm").onsubmit = function(e){
+  e.preventDefault();
+  var v = $("typeInput").value.trim();
+  if (!v) return;
+  handleSpoken(v);
+  $("typeInput").value = "";
+};
+
+/* ---------- wire up ---------- */
+$("q").addEventListener("input", render);
+$("openCart").onclick = openCart;
+$("closeCart").onclick = closeCart;
+$("scrim").onclick = closeCart;
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeCart(); });
+$("sendWa").onclick = sendWhatsApp;
+$("sendWa2").onclick = sendWhatsApp;
+$("copyOrder").onclick = function(){
+  if (!entries().length){ toast("السلة فاضية"); return; }
+  var t = orderText();
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(
+      function(){ toast("اتنسخ الطلب — الصقه في واتساب"); },
+      function(){ toast("معرفتش أنسخ، جرّب زرار واتساب"); });
+  } else {
+    toast("النسخ مش مدعوم هنا، جرّب زرار واتساب");
+  }
+};
+$("clearCart").onclick = function(){
+  state.cart = {}; updateBar(); renderCart(); render(); toast("اتفضّت السلة");
+};
+
+$("restName").textContent = CONFIG.restaurantName;
+document.title = CONFIG.restaurantName + " — اطلب أونلاين";
+render();
+updateBar();
+</script>
+</body>
+</html>
